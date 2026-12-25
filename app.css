@@ -52,15 +52,12 @@
 @container (max-width: 640px) {
   .hsr-usage__body { padding: 16px; }
   .hsr-usage__lead { font-size: 15px; }.hsr-usage__intro { gap: 12px; }
-  .hsr-usage__name-col { width: 43%; }.hsr-usage__share-col { width: 20%; }
+  .hsr-usage__name-col { width: 43%; }
   .hsr-usage__date-col, .hsr-usage__table .hsr-usage__date { display: none; }
   .hsr-usage__mobile-date { display: block; }
   .hsr-usage__table th, .hsr-usage__table td { padding: 12px 5px; }
   .hsr-usage__table { font-size: 12px; }.hsr-usage__table thead th { font-size: 11px; }
   .hsr-usage__toolbar label:not(.hsr-usage__search) { flex: 1; }
   .hsr-usage__search { flex-basis: 100%; }
-}
-
-@container (max-width: 640px) {
   .hsr-usage__share-col, .hsr-usage__share-cell { display: none; }
 }
