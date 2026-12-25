@@ -1,7 +1,7 @@
 import type { Catalog } from "./contract.js";
 
 export function decayedScore(count: number, timestamp: number, now: number) {
-  if (!Number.isFinite(count) || count < 0 || !Number.isFinite(timestamp) || timestamp <= 0) return 0;
+  if (!Number.isFinite(timestamp) || timestamp <= 0) return 0;
   return count * Math.exp(-Math.max(0, now - timestamp) / (30 * 86400000));
 }
 
