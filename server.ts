@@ -29,7 +29,11 @@ export default async function plugin(bb: BbPluginApi) {
   }
 
   async function list(input: z.infer<typeof listInput>, signal?: AbortSignal, json = false) {
-    const { s, catalog } = await snapshot(signal);
+    // Collection reads new transcripts for up to 3 seconds and only moves the ranking, so answer from
+    // the saved ledger and collect for the next call. Wait only when there is no ledger to read yet.
+    let { s, catalog } = await snapshot(signal, false);
+    if (catalog.usageStatus.startsWith("unavailable")) ({ s, catalog } = await snapshot(signal));
+    else collectInBackground();
     if (json) return JSON.stringify({ registryPath: catalog.registryPath, hostId: s.registryHostId, usageStatus: catalog.usageStatus, total: catalog.skills.length, rows: rank(catalog, input.query).slice(0, input.maxSkills) }, null, 2);
     return renderList(catalog, { ...input, budget: s.budgetChars, promote: s.promoteScore, hostId: s.registryHostId });
   }

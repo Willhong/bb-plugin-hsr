@@ -148,3 +148,31 @@ test('UI reads the saved ledger without waiting for background collection', asyn
   assert.equal(result.usageStatus,'cached');
   assert.equal(result.total,0);
 });
+
+test('listing skills answers from the saved ledger while collection is still running', async t => {
+  let release!: (value: unknown) => void;
+  const slow = new Promise(resolve => { release = resolve; });
+  const catalog = {registryPath:'/hsr',skills:[{name:'alpha',description:'First skill',path:'/hsr/skills/alpha/SKILL.md'}],history:{},usageStatus:'cached'};
+  const collects: boolean[] = [];
+  const {bb,harness}=createFakePluginHost({pluginId:'hsr',experimental_hostEntry:true,
+    settings:{registryHostId:'registry-host',registryPath:'/hsr'},
+    experimental_callHostRpc: async ({input}) => { const {collect}=input as {collect:boolean}; collects.push(collect); return collect ? slow : catalog; },
+  });
+  await plugin(bb);
+  t.after(async()=>{release(catalog);await harness.lifecycle.dispose();});
+  const timeout = new Promise((_,reject)=>{const timer=setTimeout(()=>reject(new Error('the list waited for collection')),500);timer.unref();});
+  assert.match(String(await Promise.race([harness.behavior.callAgentTool('hsr_skill_list',{}),timeout])), /alpha: First skill/);
+  await Promise.race([harness.behavior.callAgentTool('hsr_skill_list',{}),timeout]);
+  assert.deepEqual(collects,[false,true,false],'one collection runs behind both lists');
+});
+
+test('without a saved ledger the list waits for the first collection', async t => {
+  const answer = (usageStatus: string) => ({registryPath:'/hsr',skills:[{name:'alpha',description:'First skill',path:'/hsr/skills/alpha/SKILL.md'}],history:{},usageStatus});
+  const {bb,harness}=createFakePluginHost({pluginId:'hsr',experimental_hostEntry:true,
+    settings:{registryHostId:'registry-host',registryPath:'/hsr'},
+    experimental_callHostRpc: async ({input}) => answer((input as {collect:boolean}).collect ? 'ready' : 'unavailable: no ledger'),
+  });
+  await plugin(bb);
+  t.after(()=>harness.lifecycle.dispose());
+  assert.match(String(await harness.behavior.callAgentTool('hsr_skill_list',{})), /Tracking: ready/);
+});
