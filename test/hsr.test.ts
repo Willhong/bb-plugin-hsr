@@ -119,6 +119,8 @@ test('host RPC, agent tools, CLI, persistence and concurrent usage work through 
   assert.equal(JSON.parse(reading.stdout!).nextOffset,10);
   const unknown = await harness.behavior.runCli(['used','not-curated']);
   assert.equal(unknown.exitCode,1);
+  assert.match(unknown.stderr!, /"not-curated" is not in the HSR registry: nothing to read or record/);
+  assert.doesNotMatch(unknown.stderr!, /ENOENT|realpath/);
   const recording = await Promise.all(Array.from({length:4},()=>harness.behavior.runCli(['used','zebra'])));
   assert.ok(recording.every(x=>x.exitCode===0));
   const recorded = await harness.behavior.runCli(['list','--query','zebra','--json']);

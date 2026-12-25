@@ -29,7 +29,10 @@ async function containedFile(root: string, relative: string) {
 async function skillRoot(root: string, name: string) {
   skillName.parse(name);
   const skillsRoot = await fs.realpath(path.join(root, "skills"));
-  const target = await fs.realpath(path.join(skillsRoot, name));
+  const target = await fs.realpath(path.join(skillsRoot, name)).catch((error: NodeJS.ErrnoException) => {
+    if (error.code !== "ENOENT") throw error;
+    throw new Error(`"${name}" is not in the HSR registry: nothing to read or record. Skills that come from BB, a plugin or a project are not tracked here; hsr_skill_list shows the ones that are.`);
+  });
   if (path.dirname(target) !== skillsRoot) throw new Error("Skill directory escapes the registry.");
   return target;
 }

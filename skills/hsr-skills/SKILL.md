@@ -8,7 +8,7 @@ Use `hsr_skill_list` (or `bb hsr list --query <text>`) to search the curated reg
 
 Use `hsr_skill_read` with `skill` to read `SKILL.md`. Follow `nextOffset` until all required instructions are read. For a reference, use `file` relative to that skill directory; never guess a path on the current machine from the registry host's path. Files come from the configured registry host through BB host RPC.
 
-After actually applying a skill, call `hsr_skill_used`. Searching, reading for inspection, and editing a skill are not application. Follow explicit user skill requests regardless of ranking or omission from the default list.
+After actually applying a skill from the registry, call `hsr_skill_used`. Skills that come from BB, a plugin or a project are not in the registry and are not recorded. Searching, reading for inspection, and editing a skill are not application. Follow explicit user skill requests regardless of ranking or omission from the default list.
 
 CLI equivalents:
 

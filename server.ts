@@ -68,7 +68,7 @@ export default async function plugin(bb: BbPluginApi) {
   bb.agents.registerTool({
     name: "hsr_skill_list",
     description: "Search curated hong-skill-registry skills by name or description. One entry per source skill, ranked using HSR's own transcript and application ledger, with a bounded description list. Use query to find omitted or rarely-used skills.",
-    instructions: "For hong-skill-registry skills, use hsr_skill_list to discover and hsr_skill_read to load the authoritative text. Record real application with hsr_skill_used. Explicit user requests for a skill take priority over usage rank.",
+    instructions: "For hong-skill-registry skills, use hsr_skill_list to discover and hsr_skill_read to load the authoritative text. Record real application of those skills, and only those, with hsr_skill_used. Explicit user requests for a skill take priority over usage rank.",
     parameters: listInput,
     execute: (input, ctx) => list(input, ctx.signal),
   });
@@ -80,7 +80,7 @@ export default async function plugin(bb: BbPluginApi) {
   });
   bb.agents.registerTool({
     name: "hsr_skill_used",
-    description: "Record an HSR skill after actually applying it. Do not record inspection, search, or editing as use. Accepts only a current curated skill name.",
+    description: "Record an HSR skill after actually applying it. Do not record inspection, search, or editing as use. Accepts only a name hsr_skill_list returns; skills from BB, a plugin or a project are not recorded.",
     parameters: z.object({ skill: skillName }),
     execute: ({ skill }, ctx) => used(skill, ctx.threadId, ctx.signal),
   });
