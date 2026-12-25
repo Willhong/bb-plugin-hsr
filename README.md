@@ -80,4 +80,6 @@ Forked from upstream v0.2.1 / commit `e551a65`; retains the 30-day decay ranking
 
 `requests` counts explicit skill invocations from original user messages, including Claude slash-command records. `applications` is labeled 적용 보고 and counts only the agent's separate reports; zero reports is not proof of no use. Request parsing is conservative and excludes editing/creation requests, negation and quoted examples. The registry's parser version 3 rebuilds original records to backfill requests.
 
+`hsr_skill_list` and `bb hsr list` answer from the same saved ledger and start that collection behind the answer, so a new transcript affects the ranking from the next call on. Loads and applications recorded through this plugin are written to the ledger directly and count at once. Only when there is no readable ledger yet does the list wait for a collection.
+
 The sidebar reads `usage --cached` first and starts one background collection shared across clients. It does not wait for backfill. A 10-second client deadline restores retry controls if the transport stalls. The registry must support the cached CLI flag and requests field. Its saved ledger is opened read-only, so an active collector write transaction does not block the page's read.
